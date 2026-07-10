@@ -1,0 +1,7 @@
+package docs
+
+
+func GenerateSwaggerDocs() {
+	
+}
+

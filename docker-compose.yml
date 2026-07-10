@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  subscription-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${SERVERPORT:-8080}:8080"
+    environment:
+      SERVERPORT: ${SERVERPORT:-8080}
+      DBHOST: db
+      DBPORT: 5432
+      DBUSER: ${DBUSER:-postgres}
+      DBPASSWORD: ${DBPASSWORD:-postgres}
+      DBNAME: ${DBNAME:-subscriptions}
+      MIGRATIONPATH: ${MIGRATIONPATH:-./sql}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DBUSER:-postgres}
+      POSTGRES_PASSWORD: ${DBPASSWORD:-postgres}
+      POSTGRES_DB: ${DBNAME:-subscriptions}
+    ports:
+      - "${DBPORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/0000001_init.up.sql:/docker-entrypoint-initdb.d/001_init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DBUSER:-postgres} -d ${DBNAME:-subscriptions}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

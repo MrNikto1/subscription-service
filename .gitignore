@@ -1,0 +1,15 @@
+# --- Игнорируем папки IDE и редакторов ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+
+# --- Игнорируем файлы конфигурации с секретами ---
+.env
+.env.local
+.env.*.local
+configs/*.local
+*.secret
