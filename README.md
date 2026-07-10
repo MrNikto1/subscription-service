@@ -28,7 +28,7 @@ cp .env.example .env
 ```
 
 ```bash
-psql -h $DBHOST -p $DBPORT -U $DBUSER -d $DBNAME < sql/0000001_init.up.sql
+psql -h $DBHOST -p $DBPORT -U $DBUSER -d $DBNAME < migrations/0000001_init.up.sql
 ```
 
 ```bash
@@ -75,7 +75,7 @@ docker-compose up -d
 │   |-- repository/          # работа с БД
 │   |-- routes/              # маршруты
 │   |-- service/             # бизнес-логика
-|-- sql/                     # миграции
+|-- migrations/              # миграции
 |-- test/integration/        # интеграционные тесты
 |-- docs/                    # swagger
 ```
@@ -90,7 +90,7 @@ docker-compose up -d
 | DBUSER        | postgres      | Пользователь БД  |
 | DBPASSWORD    | postgres      | Пароль БД        |
 | DBNAME        | subscriptions | Название БД      |
-| MIGRATIONPATH | ./sql         | Путь к миграциям |
+| MIGRATIONPATH | ./migrations  | Путь к миграциям |
 
 ## Пример запроса
 

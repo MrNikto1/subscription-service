@@ -14,7 +14,7 @@ services:
       DBUSER: ${DBUSER:-postgres}
       DBPASSWORD: ${DBPASSWORD:-postgres}
       DBNAME: ${DBNAME:-subscriptions}
-      MIGRATIONPATH: ${MIGRATIONPATH:-./sql}
+      MIGRATIONPATH: ${MIGRATIONPATH:-./migrations}
     depends_on:
       db:
         condition: service_healthy
@@ -29,7 +29,7 @@ services:
       - "${DBPORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./sql/0000001_init.up.sql:/docker-entrypoint-initdb.d/001_init.sql
+      - ./migrations/0000001_init.up.sql:/docker-entrypoint-initdb.d/001_init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DBUSER:-postgres} -d ${DBNAME:-subscriptions}"]
       interval: 5s

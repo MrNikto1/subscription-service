@@ -30,7 +30,7 @@ test-integration:
 
 # Запустить миграции в базу данных
 migrate:
-	psql -h $(DBHOST) -p $(DBPORT) -U $(DBUSER) -d $(DBNAME) < sql/0000001_init.up.sql
+	psql -h $(DBHOST) -p $(DBPORT) -U $(DBUSER) -d $(DBNAME) < migrations/0000001_init.up.sql
 
 # Построить Docker образ
 docker-build:

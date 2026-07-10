@@ -15,7 +15,7 @@ WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
 
 COPY --from=builder /bin/subscription-service /app/subscription-service
-COPY sql ./sql
+COPY migrations ./migrations
 
 EXPOSE 8080
 
