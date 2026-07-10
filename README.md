@@ -1,17 +1,17 @@
 # Subscription Service
 
-REST API for aggregating and managing user subscription data with total cost calculations.
+REST API для агрегации и управления данными об онлайн-подписках пользователей с возможностью расчёта суммарной стоимости.
 
-## Tech Stack
+## Стек технологий
 
-- **Language**: Go 1.25+
-- **Web Framework**: Gin
-- **Database**: PostgreSQL (lib/pq)
-- **API Documentation**: Swagger (gin-swagger)
-- **Testing**: Go testing + testify
-- **Containerization**: Docker + Docker Compose
+- **Язык**: Go 1.25+
+- **Веб-фреймворк**: Gin
+- **База данных**: PostgreSQL (lib/pq)
+- **Документация API**: Swagger (gin-swagger)
+- **Тестирование**: Go testing + testify
+- **Контейнеризация**: Docker + Docker Compose
 
-## Quick Start
+## Быстрый запуск
 
 ```bash
 git clone <repo-url>
@@ -37,25 +37,25 @@ make run    # или go run ./cmd/api
 
 API доступен на `http://localhost:8080`
 
-## API Endpoints
+## Эндпоинты API
 
-| Метод  | Путь                               |        Описание               |
-|--------|------------------------------------|-------------------------------|
-| POST   | `/api/v1/subscription`             | Создать подписку              |
-| GET    | `/api/v1/subscription/:id`         | Получить подписку по ID       |
-| PUT    | `/api/v1/subscription/:id`         | Обновить подписку             |
-| DELETE | `/api/v1/subscription/:id`         | Удалить подписку              |
-| GET    | `/api/v1/subscriptions`            | Список всех подписок          |
-| GET    | `/api/v1/subscriptions/total-cost` | Суммарная стоимость за период |
+| Метод  | Путь                               | Описание                        |
+|--------|------------------------------------|---------------------------------|
+| POST   | `/api/v1/subscription`             | Создать подписку               |
+| GET    | `/api/v1/subscription/:id`         | Получить подписку по ID        |
+| PUT    | `/api/v1/subscription/:id`         | Обновить подписку              |
+| DELETE | `/api/v1/subscription/:id`         | Удалить подписку               |
+| GET    | `/api/v1/subscriptions`            | Список всех подписок           |
+| GET    | `/api/v1/subscriptions/total-cost` | Суммарная стоимость за период  |
 
-Swagger: `GET /swagger`
+Swagger-документация: `GET /swagger`
 
 ## Тестирование
 
 ```bash
-make test                # unit-тесты
+make test                # модульные тесты
 make test-all            # все тесты
-make test-integration    # интеграционные (требуют PostgreSQL)
+make test-integration    # интеграционные тесты (требуют PostgreSQL)
 ```
 
 ## Docker
@@ -67,30 +67,63 @@ docker-compose up -d
 ## Структура проекта
 
 ```
-|- cmd/api/main.go          # точка входа
-|- internal/
-│   |-- config/              # конфигурация
-│   |-- domain/              # модели данных
-│   |-- handler/             # HTTP-обработчики
-│   |-- repository/          # работа с БД
-│   |-- routes/              # маршруты
-│   |-- service/             # бизнес-логика
-|-- migrations/              # миграции
-|-- test/integration/        # интеграционные тесты
-|-- docs/                    # swagger
+├── cmd/api/main.go          # точка входа
+├── internal/
+│   ├── config/              # конфигурация
+│   ├── domain/              # модели данных
+│   ├── handler/             # HTTP-обработчики
+│   ├── repository/          # работа с БД
+│   ├── routes/              # маршруты
+│   └── service/             # бизнес-логика
+├── migrations/              # миграции БД
+├── test/integration/        # интеграционные тесты
+├── docs/                    # swagger-документация
+├── Dockerfile               # сборка образа
+├── docker-compose.yml       # запуск окружения
+├── Makefile                 # команды для сборки и тестов
+└── go.mod / go.sum          # зависимости
 ```
+
+## Архитектурные решения
+
+**Слоистая архитектура** — код разделён на независимые слои:
+- `handler` — обработка HTTP-запросов, валидация
+- `service` — бизнес-логика
+- `repository` — работа с базой данных
+- `domain` — модели данных
+
+**Почему так**:
+- Каждый слой отвечает только за свою зону ответственности
+- Сервисный слой принимает интерфейс, а не конкретную реализацию — это позволяет легко подменять репозиторий в тестах
+- При добавлении нового источника данных (например, Redis) нужно поменять только слой repository
+
+**Особенности реализации**:
+- `UserID` хранится как `TEXT` — формат UUID, валидация не требуется по ТЗ
+- `EndDate` опциональна (nullable) — подписка может быть бессрочной
+- В TotalCost используется `COALESCE(SUM(price), 0)` — чтобы при пустом результате возвращался 0, а не NULL
+- Фильтр по `service_name` опционален: если передан пустой string, условие игнорируется
+
+## Что можно улучшить
+
+- **Логирование** — добавить структурированное логирование (zerolog / slog)
+- **Миграции** — подключить golang-migrate для автоматических миграций при старте
+- **Валидация** — проверять формат UUID и дат на уровне handler
+- **Обработка ошибок** — централизованный error handler вместо `c.JSON` в каждом методе
+- **Health check** — эндпоинт `/health` для проверки состояния сервиса
+- **Rate limiting** — ограничение количества запросов
+- **CI/CD** — GitHub Actions для автоматического запуска тестов при пуше
 
 ## Переменные окружения
 
-| Переменная    | По умолчанию  | Описание         |
-|---------------|---------------|------------------|
-| SERVERPORT    | 8080          | Порт сервера     |
-| DBHOST        | localhost     | Хост БД          |
-| DBPORT        | 5432          | Порт БД          |
-| DBUSER        | postgres      | Пользователь БД  |
-| DBPASSWORD    | postgres      | Пароль БД        |
-| DBNAME        | subscriptions | Название БД      |
-| MIGRATIONPATH | ./migrations  | Путь к миграциям |
+| Переменная    | По умолчанию  | Описание          |
+|---------------|---------------|-------------------|
+| SERVERPORT    | 8080          | Порт сервера      |
+| DBHOST        | localhost     | Хост БД           |
+| DBPORT        | 5432          | Порт БД           |
+| DBUSER        | postgres      | Пользователь БД   |
+| DBPASSWORD    | postgres      | Пароль БД         |
+| DBNAME        | subscriptions | Название БД       |
+| MIGRATIONPATH | ./migrations  | Путь к миграциям  |
 
 ## Пример запроса
 
